@@ -37,12 +37,14 @@ trap 'exit 130' INT TERM
 
 # WP-CLI as www-data; the plugin is mounted only once WordPress has created wp-content itself.
 PLUGIN_MOUNT=()
+# --context=cli: `wp plugin` commands otherwise load an admin page, where a plugin just installed (WooCommerce, Polylang)
+# may redirect to its setup screen and end the command silently, with exit 0.
 wp() {
     podman run --rm -i --network "$NETWORK" --user 33:33 \
         -v "$WP_VOLUME:/var/www/html" \
         "${PLUGIN_MOUNT[@]}" \
         -v "$STATE_DIR:/state" \
-        "$WP_IMAGE" php -d memory_limit="$WP_CLI_MEMORY" /usr/local/bin/wp "$@"
+        "$WP_IMAGE" php -d memory_limit="$WP_CLI_MEMORY" /usr/local/bin/wp --context=cli "$@"
 }
 
 # MariaDB's image first runs a socket-only server to initialise, so readiness is a TCP ping: it only
@@ -72,6 +74,7 @@ wp plugin install woocommerce --activate --quiet
 podman run --rm --user 33:33 -v "$WP_VOLUME:/var/www/html" -v "$ROOT:/src:ro" "$WP_IMAGE" \
     sh -c 'mkdir -p /var/www/html/wp-content/mu-plugins && cp /src/tests/e2e/mu-plugin.php /var/www/html/wp-content/mu-plugins/wdc-e2e.php'
 wp plugin activate "$PLUGIN_SLUG"
+wp plugin is-active "$PLUGIN_SLUG" || { echo "$PLUGIN_SLUG is not active" >&2; exit 1; }
 
 echo "== Rule-based categories fill on save"
 wp wdc-e2e setup
