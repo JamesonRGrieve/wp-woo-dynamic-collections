@@ -60,8 +60,8 @@ wp dynamic-collections reconcile [--dry-run]
 ## Development
 
 ```sh
-composer install    # also enables the pre-commit hook
-composer check      # lint, format, PHPStan (max), unit tests, audit
+composer install   # also wires the pre-commit hook
+bash tools/ci.sh <result dir>   # the whole gate, in podman: format, types, tests, coverage, ratchets, audit
 composer e2e        # WordPress + WooCommerce + MariaDB in podman
 ```
 
