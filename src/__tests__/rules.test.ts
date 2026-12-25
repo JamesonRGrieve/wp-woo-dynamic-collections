@@ -37,7 +37,8 @@ const choose = (column: string): void => {
 	select.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
-const names = (): string[] => [...document.querySelectorAll<HTMLSelectElement>('ol .wdc-column')].map(({ name }) => name)
+const names = (): string[] =>
+	[...document.querySelectorAll<HTMLSelectElement>('ol .wdc-column')].map(({ name }) => name)
 
 describe('the rules editor', () => {
 	beforeEach(() => {
