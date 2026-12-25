@@ -1,0 +1,6 @@
+{
+	"$schema": "https://unpkg.com/knip@5/schema.json",
+	"entry": ["src/admin/*.ts"],
+	"project": ["src/**/*.ts"],
+	"ignoreDependencies": ["type-coverage"]
+}

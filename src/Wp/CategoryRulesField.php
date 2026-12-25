@@ -41,7 +41,7 @@ final class CategoryRulesField
     public function enqueue(string $hook): void
     {
         if (($hook === 'edit-tags.php' || $hook === 'term.php') && Input::query()->text('taxonomy') === RuleStore::TAXONOMY) {
-            wp_enqueue_script(self::SCRIPT_HANDLE, plugins_url('assets/rules.js', $this->pluginFile), [], Plugin::VERSION, true);
+            wp_enqueue_script(self::SCRIPT_HANDLE, plugins_url('assets/js/rules.js', $this->pluginFile), [], Plugin::VERSION, true);
         }
     }
 

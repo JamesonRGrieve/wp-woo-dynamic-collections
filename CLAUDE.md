@@ -10,7 +10,8 @@ README.md is the contract. PHP rules: SOP *Stack Standards → PHP*.
 - `src/Wp/` — WooCommerce side: `RuleStore` (term meta `_wdc_rules`), `FactsProvider` (product →
   facts, extended with plain data through `wdc_product_extra_facts`), `Membership` (apply one product), `ProductEvents`,
   `Reconciler` (batched full passes on Action Scheduler), `CategoryRulesField` (admin editor), `Cli`.
-- `assets/rules.js` — the editor's add/remove rows and relation filtering.
+- `src/admin/rules.ts` — the editor's add/remove rows and relation filtering, tested in `src/__tests__/`. Its build,
+  `assets/js/rules.js`, is committed; the gate rebuilds and compares it.
 - `tools/ci.sh` — the gate, on a build runner lane or GitHub Actions, never on the desktop. `tools/ratchet.py` and
   `tools/test_ratchet.py` are shared, byte-identical; change them in opnsense-alloy first.
 

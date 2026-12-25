@@ -1,0 +1,6 @@
+# Every dependency's install script, reviewed and left unrun; pnpm 12 refuses one nobody decided about.
+allowBuilds:
+  # Checks its program for this platform, which comes as a package of its own.
+  esbuild: false
+  # Checks its native part, which comes as a package of its own.
+  unrs-resolver: false

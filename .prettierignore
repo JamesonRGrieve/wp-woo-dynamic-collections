@@ -1,0 +1,13 @@
+vendor/
+node_modules/
+.venv/
+.ci/
+.github/
+.ratchet-baseline.json
+composer.json
+composer.lock
+pnpm-lock.yaml
+pyproject.toml
+assets/js/
+*.md
+*.php
