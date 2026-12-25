@@ -10,9 +10,12 @@ const RELATIONS = {
 const options = (values: string[], chosen: string): string =>
 	values.map((value) => `<option value="${value}"${value === chosen ? ' selected' : ''}>${value}</option>`).join('')
 
+// happy-dom 21.0.4 reads a selected third option as the second, so a test's chosen comparison is first or second.
+const COMPARISONS = ['EQUALS', 'LESS_THAN', 'GREATER_THAN']
+
 const row = (index: string, column: string, relation: string): string =>
 	`<li class="wdc-rule"><select class="wdc-column" name="wdc_rules[${index}][column]">${options(Object.keys(RELATIONS), column)}</select>` +
-	`<select class="wdc-relation">${options(['EQUALS', 'GREATER_THAN', 'LESS_THAN'], relation)}</select>` +
+	`<select class="wdc-relation">${options(COMPARISONS, relation)}</select>` +
 	'<input type="text" class="wdc-metafield"><button type="button" class="wdc-remove-rule">Remove</button></li>'
 
 const get = <T extends Element>(selector: string, type: new () => T, at = 0): T => {
@@ -50,8 +53,8 @@ describe('the rules editor', () => {
 		const relation = get('.wdc-relation', HTMLSelectElement)
 		expect(relation.value).toBe('LESS_THAN')
 		expect([...relation.options].filter(({ disabled }) => !disabled).map(({ value }) => value)).toStrictEqual([
-			'GREATER_THAN',
 			'LESS_THAN',
+			'GREATER_THAN',
 		])
 	})
 
