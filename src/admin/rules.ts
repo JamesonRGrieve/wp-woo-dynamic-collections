@@ -7,18 +7,18 @@ const METAFIELD_COLUMNS = ['PRODUCT_METAFIELD_DEFINITION', 'VARIANT_METAFIELD_DE
 /** The comparisons each field allows, as the server wrote them on the list. */
 type Relations = Partial<Record<string, string[]>>
 
-const find = <T extends Element>(parent: ParentNode, selector: string): T => {
-	const found = parent.querySelector<T>(selector)
-	if (found === null) {
+const find = <T extends Element>(parent: ParentNode, selector: string, type: new () => T): T => {
+	const found = parent.querySelector(selector)
+	if (!(found instanceof type)) {
 		throw new Error(`The rules editor has no ${selector}.`)
 	}
 	return found
 }
 
 const syncRow = (row: Element, relations: Relations): void => {
-	const column = find<HTMLSelectElement>(row, '.wdc-column').value
+	const column = find(row, '.wdc-column', HTMLSelectElement).value
 	const allowed = relations[column] ?? []
-	const relation = find<HTMLSelectElement>(row, '.wdc-relation')
+	const relation = find(row, '.wdc-relation', HTMLSelectElement)
 	for (const option of relation.options) {
 		option.hidden = !allowed.includes(option.value)
 		option.disabled = option.hidden
@@ -26,14 +26,14 @@ const syncRow = (row: Element, relations: Relations): void => {
 	if (!allowed.includes(relation.value)) {
 		relation.value = allowed[0] ?? ''
 	}
-	find<HTMLInputElement>(row, '.wdc-metafield').hidden = !METAFIELD_COLUMNS.includes(column)
+	find(row, '.wdc-metafield', HTMLInputElement).hidden = !METAFIELD_COLUMNS.includes(column)
 }
 
 const setUp = (fieldset: Element): void => {
-	const list = find<HTMLElement>(fieldset, '.wdc-rule-list')
-	const template = find<HTMLTemplateElement>(fieldset, '.wdc-rule-template')
-	const add = find<HTMLButtonElement>(fieldset, '.wdc-add-rule')
-	const relations = JSON.parse(list.dataset['relations'] ?? '{}') as Relations
+	const list = find(fieldset, '.wdc-rule-list', HTMLElement)
+	const template = find(fieldset, '.wdc-rule-template', HTMLTemplateElement)
+	const add = find(fieldset, '.wdc-add-rule', HTMLButtonElement)
+	const relations = JSON.parse(list.dataset.relations ?? '{}') as Relations
 	let next = list.children.length
 
 	/** The row of the clicked or changed element, when that element has the class. */
@@ -58,7 +58,7 @@ const setUp = (fieldset: Element): void => {
 		}
 		const neighbour = row.previousElementSibling ?? row.nextElementSibling
 		row.remove()
-		const target = neighbour === null ? add : find<HTMLSelectElement>(neighbour, 'select')
+		const target = neighbour === null ? add : find(neighbour, 'select', HTMLSelectElement)
 		target.focus()
 	})
 	add.addEventListener('click', () => {
@@ -67,7 +67,7 @@ const setUp = (fieldset: Element): void => {
 		const row = list.lastElementChild
 		if (row !== null) {
 			syncRow(row, relations)
-			find<HTMLSelectElement>(row, 'select').focus()
+			find(row, 'select', HTMLSelectElement).focus()
 		}
 	})
 }
@@ -75,3 +75,6 @@ const setUp = (fieldset: Element): void => {
 for (const fieldset of document.querySelectorAll('.wdc-rules')) {
 	setUp(fieldset)
 }
+
+// A module of its own, so its tests can import it.
+export {}

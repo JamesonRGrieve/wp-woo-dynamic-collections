@@ -15,9 +15,9 @@ const row = (index: string, column: string, relation: string): string =>
 	`<select class="wdc-relation">${options(['EQUALS', 'GREATER_THAN', 'LESS_THAN'], relation)}</select>` +
 	'<input type="text" class="wdc-metafield"><button type="button" class="wdc-remove-rule">Remove</button></li>'
 
-const get = <T extends Element>(selector: string, at = 0): T => {
-	const found = document.querySelectorAll<T>(selector)[at]
-	if (found === undefined) {
+const get = <T extends Element>(selector: string, type: new () => T, at = 0): T => {
+	const found = document.querySelectorAll(selector)[at]
+	if (!(found instanceof type)) {
 		throw new Error(`no ${selector} at ${String(at)}`)
 	}
 	return found
@@ -32,7 +32,7 @@ const open = async (rows: string): Promise<void> => {
 }
 
 const choose = (column: string): void => {
-	const select = get<HTMLSelectElement>('.wdc-column')
+	const select = get('.wdc-column', HTMLSelectElement)
 	select.value = column
 	select.dispatchEvent(new Event('change', { bubbles: true }))
 }
@@ -47,7 +47,7 @@ describe('the rules editor', () => {
 
 	it('offers only the comparisons the field allows', async () => {
 		await open(row('0', 'VARIANT_PRICE', 'LESS_THAN'))
-		const relation = get<HTMLSelectElement>('.wdc-relation')
+		const relation = get('.wdc-relation', HTMLSelectElement)
 		expect(relation.value).toBe('LESS_THAN')
 		expect([...relation.options].filter(({ disabled }) => !disabled).map(({ value }) => value)).toStrictEqual([
 			'GREATER_THAN',
@@ -58,12 +58,12 @@ describe('the rules editor', () => {
 	it('moves to an allowed comparison when the field changes', async () => {
 		await open(row('0', 'VARIANT_PRICE', 'LESS_THAN'))
 		choose('TAG')
-		expect(get<HTMLSelectElement>('.wdc-relation').value).toBe('EQUALS')
+		expect(get('.wdc-relation', HTMLSelectElement).value).toBe('EQUALS')
 	})
 
 	it('shows the metafield box only for a metafield', async () => {
 		await open(row('0', 'TAG', 'EQUALS'))
-		const box = get<HTMLInputElement>('.wdc-metafield')
+		const box = get('.wdc-metafield', HTMLInputElement)
 		expect(box.hidden).toBe(true)
 		choose('PRODUCT_METAFIELD_DEFINITION')
 		expect(box.hidden).toBe(false)
@@ -71,23 +71,23 @@ describe('the rules editor', () => {
 
 	it('adds rows under numbers of their own, also after one is removed', async () => {
 		await open(row('0', 'TAG', 'EQUALS') + row('1', 'TAG', 'EQUALS'))
-		get<HTMLButtonElement>('.wdc-remove-rule').click()
-		get<HTMLButtonElement>('.wdc-add-rule').click()
+		get('.wdc-remove-rule', HTMLButtonElement).click()
+		get('.wdc-add-rule', HTMLButtonElement).click()
 		expect(names()).toStrictEqual(['wdc_rules[1][column]', 'wdc_rules[2][column]'])
-		expect(document.activeElement).toBe(get('ol .wdc-column', 1))
+		expect(document.activeElement).toBe(get('ol .wdc-column', HTMLSelectElement, 1))
 	})
 
 	it('moves the focus to the button when the last row goes', async () => {
 		await open(row('0', 'TAG', 'EQUALS'))
-		get<HTMLButtonElement>('.wdc-remove-rule').click()
+		get('.wdc-remove-rule', HTMLButtonElement).click()
 		expect(names()).toStrictEqual([])
-		expect(document.activeElement).toBe(get('.wdc-add-rule'))
+		expect(document.activeElement).toBe(get('.wdc-add-rule', HTMLButtonElement))
 	})
 
 	it('ignores clicks and changes elsewhere in a row', async () => {
 		await open(row('0', 'VARIANT_PRICE', 'LESS_THAN'))
-		get('.wdc-metafield').dispatchEvent(new Event('click', { bubbles: true }))
-		get('.wdc-relation').dispatchEvent(new Event('change', { bubbles: true }))
+		get('.wdc-metafield', HTMLInputElement).dispatchEvent(new Event('click', { bubbles: true }))
+		get('.wdc-relation', HTMLSelectElement).dispatchEvent(new Event('change', { bubbles: true }))
 		expect(names()).toStrictEqual(['wdc_rules[0][column]'])
 	})
 
