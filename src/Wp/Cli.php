@@ -28,6 +28,8 @@ final class Cli
      * [--dry-run]
      * : Count the products whose categories would change, without changing them.
      *
+     * @api
+     *
      * @param list<string> $args
      * @param array<string, string|bool> $assoc
      */

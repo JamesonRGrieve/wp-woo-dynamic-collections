@@ -30,6 +30,9 @@ final class RuleStore
 
     public function set(int $termId, RuleSet $rules): void
     {
+        if ($termId < 1) {
+            return;
+        }
         if ($rules->rules === []) {
             delete_term_meta($termId, self::META_KEY);
 
