@@ -59,8 +59,8 @@ final class Reconciler
         $ids = wc_get_products(['status' => 'any', 'type' => ['simple', 'variable', 'grouped', 'external'], 'limit' => self::BATCH_SIZE, 'page' => $page, 'return' => 'ids', 'orderby' => 'ID', 'order' => 'ASC']);
         $ids = is_array($ids) ? $ids : [];
         $changed = 0;
-        foreach ($ids as $id) {
-            if (is_int($id) && $this->membership->apply($id, $dryRun)) {
+        foreach (array_filter($ids, static fn(mixed $id): bool => is_int($id)) as $id) {
+            if ($this->membership->apply($id, $dryRun)) {
                 ++$changed;
             }
         }

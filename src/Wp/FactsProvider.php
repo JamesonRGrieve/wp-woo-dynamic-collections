@@ -9,6 +9,7 @@ namespace WooDynamicCollections\Wp;
 use WC_Product;
 use WC_Product_Variable;
 use WC_Product_Variation;
+use WooDynamicCollections\Read;
 use WooDynamicCollections\Rules\ProductFacts;
 use WooDynamicCollections\Rules\VariantFacts;
 
@@ -32,19 +33,17 @@ final class FactsProvider
 
     public function forProduct(WC_Product $product): ProductFacts
     {
-        $extra = apply_filters(self::EXTRA_FACTS_FILTER, [], $product);
-        $extra = is_array($extra) ? $extra : [];
-        $categoryId = $extra['category_id'] ?? null;
-        $variantMetafields = is_array($extra['variant_metafields'] ?? null) ? $extra['variant_metafields'] : [];
+        $extra = Read::array(apply_filters(self::EXTRA_FACTS_FILTER, [], $product));
+        $categoryId = Read::string($extra['category_id'] ?? null) ?? '';
 
         return new ProductFacts(
             title: $product->get_name(),
             tags: self::termNames($product->get_id(), self::TAG_TAXONOMY),
             type: self::termNames($product->get_id(), self::typeTaxonomy())[0] ?? null,
             vendor: self::termNames($product->get_id(), self::BRAND_TAXONOMY)[0] ?? null,
-            variants: $this->variants($product, $variantMetafields),
-            categoryId: is_string($categoryId) && $categoryId !== '' ? $categoryId : null,
-            metafields: self::stringMap($extra['metafields'] ?? []),
+            variants: $this->variants($product, Read::array($extra['variant_metafields'] ?? null)),
+            categoryId: $categoryId !== '' ? $categoryId : null,
+            metafields: Read::strings($extra['metafields'] ?? []),
         );
     }
 
@@ -56,7 +55,7 @@ final class FactsProvider
     private function variants(WC_Product $product, array $variantMetafields): array
     {
         if (!$product instanceof WC_Product_Variable) {
-            return [self::variant($product, self::DEFAULT_VARIANT_TITLE, self::stringMap($variantMetafields[$product->get_id()] ?? []))];
+            return [self::variant($product, self::DEFAULT_VARIANT_TITLE, Read::strings($variantMetafields[$product->get_id()] ?? []))];
         }
         $variants = [];
         foreach ($product->get_children() as $childId) {
@@ -65,7 +64,7 @@ final class FactsProvider
                 $variants[] = self::variant(
                     $variation,
                     wc_get_formatted_variation($variation, true, false, false),
-                    self::stringMap($variantMetafields[$childId] ?? []),
+                    Read::strings($variantMetafields[$childId] ?? []),
                 );
             }
         }
@@ -89,19 +88,6 @@ final class FactsProvider
         );
     }
 
-    /** @return array<string, string> */
-    private static function stringMap(mixed $value): array
-    {
-        $map = [];
-        foreach (is_array($value) ? $value : [] as $key => $item) {
-            if (is_string($key) && is_scalar($item)) {
-                $map[$key] = (string) $item;
-            }
-        }
-
-        return $map;
-    }
-
     /** @return list<string> */
     private static function termNames(int $productId, string $taxonomy): array
     {
@@ -115,8 +101,6 @@ final class FactsProvider
 
     private static function typeTaxonomy(): string
     {
-        $taxonomy = apply_filters(self::TYPE_TAXONOMY_FILTER, self::DEFAULT_TYPE_TAXONOMY);
-
-        return is_string($taxonomy) ? $taxonomy : self::DEFAULT_TYPE_TAXONOMY;
+        return Read::string(apply_filters(self::TYPE_TAXONOMY_FILTER, self::DEFAULT_TYPE_TAXONOMY)) ?? self::DEFAULT_TYPE_TAXONOMY;
     }
 }

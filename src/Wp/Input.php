@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace WooDynamicCollections\Wp;
 
+use WooDynamicCollections\Read;
+
 /** Untrusted request input, unslashed, read with a type at the boundary. */
 final readonly class Input
 {
@@ -14,19 +16,17 @@ final readonly class Input
 
     public static function post(): self
     {
-        return new self(wp_unslash($_POST));
+        return new self(Read::array(wp_unslash($_POST)));
     }
 
     public static function query(): self
     {
-        return new self(wp_unslash($_GET));
+        return new self(Read::array(wp_unslash($_GET)));
     }
 
     public function text(string $key): string
     {
-        $value = $this->values[$key] ?? '';
-
-        return is_scalar($value) ? sanitize_text_field((string) $value) : '';
+        return sanitize_text_field(Read::scalar($this->values[$key] ?? null) ?? '');
     }
 
     /**
@@ -36,20 +36,6 @@ final readonly class Input
      */
     public function rows(string $key): array
     {
-        $rows = [];
-        foreach (is_array($this->values[$key] ?? null) ? $this->values[$key] : [] as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $fields = [];
-            foreach ($row as $field => $value) {
-                if (is_string($field) && is_scalar($value)) {
-                    $fields[$field] = (string) $value;
-                }
-            }
-            $rows[] = $fields;
-        }
-
-        return $rows;
+        return array_values(array_map(Read::strings(...), array_filter(Read::array($this->values[$key] ?? null), is_array(...))));
     }
 }

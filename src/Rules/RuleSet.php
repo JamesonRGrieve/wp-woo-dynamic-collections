@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace WooDynamicCollections\Rules;
 
+use WooDynamicCollections\Read;
+
 /** A category's rules: all must hold (conjunctive) or any may hold (disjunctive), as in Shopify. */
 final readonly class RuleSet
 {
@@ -20,17 +22,18 @@ final readonly class RuleSet
     public static function fromArray(array $stored): self
     {
         $rules = [];
-        foreach (is_array($stored['rules'] ?? null) ? $stored['rules'] : [] as $row) {
-            if (!is_array($row) || !is_string($row['column'] ?? null) || !is_string($row['relation'] ?? null)) {
+        foreach (array_map(Read::array(...), Read::array($stored['rules'] ?? null)) as $row) {
+            $column = Read::string($row['column'] ?? null);
+            $relation = Read::string($row['relation'] ?? null);
+            if ($column === null || $relation === null) {
                 continue;
             }
-            $condition = $row['condition'] ?? '';
-            $metafield = $row['metafield'] ?? null;
+            $metafield = trim(Read::string($row['metafield'] ?? null) ?? '');
             $rules[] = new Rule(
-                strtoupper(trim($row['column'])),
-                strtoupper(trim($row['relation'])),
-                is_scalar($condition) ? trim((string) $condition) : '',
-                is_string($metafield) && trim($metafield) !== '' ? trim($metafield) : null,
+                strtoupper(trim($column)),
+                strtoupper(trim($relation)),
+                trim(Read::scalar($row['condition'] ?? null) ?? ''),
+                $metafield !== '' ? $metafield : null,
             );
         }
 

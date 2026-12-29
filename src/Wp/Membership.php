@@ -80,14 +80,7 @@ final class Membership
      */
     public static function ids(array $ids): array
     {
-        $ints = [];
-        foreach ($ids as $id) {
-            if (is_int($id) || (is_string($id) && ctype_digit($id))) {
-                $ints[] = (int) $id;
-            }
-        }
-
-        return $ints;
+        return array_map(intval(...), array_values(array_filter($ids, static fn(mixed $id): bool => is_int($id) || (is_string($id) && ctype_digit($id)))));
     }
 
     /** @return array<int, RuleSet> */

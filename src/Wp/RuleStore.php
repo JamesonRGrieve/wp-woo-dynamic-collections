@@ -20,9 +20,13 @@ final class RuleStore
 
     public function get(int $termId): ?RuleSet
     {
-        $stored = get_term_meta($termId, self::META_KEY, true);
+        return self::rules(get_term_meta($termId, self::META_KEY, true));
+    }
+
+    private static function rules(mixed $stored): ?RuleSet
+    {
         if (is_string($stored) && $stored !== '') {
-            $stored = json_decode($stored, true);
+            return self::rules(json_decode($stored, true));
         }
 
         return is_array($stored) ? RuleSet::fromArray($stored) : null;
